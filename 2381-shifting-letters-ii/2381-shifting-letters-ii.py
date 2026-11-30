@@ -2,22 +2,29 @@ class Solution:
    
     def shiftingLetters(self, s: str, shifts: List[List[int]]) -> str:
         
-        diff = [0] * (len(s) + 1)
-        for l , r , k in shifts:
-            if k :
-                diff[l] += 1
-                diff[r + 1] -= 1
-            else:
-                diff[l ] -= 1
-                diff[r + 1] += 1
+        n = len(s)
+        pref = [0] * n
 
-        prefix = [diff[0]]
-        for i in range(1,len(s)):
-            prefix.append(prefix[i -1] + diff[i])
+        for st , e, d in shifts:
+            if d:
+                pref[st] += 1
+                if e + 1 < n:
+                    pref[e + 1] -= 1
+            else:
+                pref[st] -= 1
+                if e + 1 < n:
+                    pref[e + 1] += 1
+        for i in range(1, n):
+            pref[i] += pref[i - 1]
         
-        res = ""
-        for i , ch in enumerate(s):
-            asc = ord(ch) % 97 + prefix[i] % 26
-            res += chr(asc%26 + 97)
-        return res
-            
+        ans = ""
+        for i, ch in enumerate(s):
+            asc = ord(ch) + pref[i]
+            if asc < ord('a'):
+                dif = (ord('a') - asc - 1) % 26
+                asc = ord('z') - dif
+            elif asc > ord('z'):
+                dif = (asc - ord('z') - 1) % 26
+                asc = ord('a') + dif
+            ans += chr(asc)
+        return ans
